@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#007AFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CeritaKita">
+  <title>CeritaKita - Ruang Obrolan Keluarga</title>
+  
+  <!-- PWA Manifest & Ikon Terintegrasi (1 File Mandiri) -->
+  <link rel="manifest" id="pwa-manifest">
+  <link rel="apple-touch-icon" id="apple-icon">
+
+  <style>
+    :root {
+      --primary: #007AFF;
+      --bg-gradient: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.55);
+      --bubble-me: #007AFF;
+      --bubble-other: #ffffff;
+      --text-dark: #1c1c1e;
+      --text-muted: #6e6e73;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-dark);
+      overflow: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+      position: relative;
+    }
+
+    @media (min-width: 500px) {
+      .app-container {
+        height: 92dvh;
+        border-radius: 28px;
+        border: 1px solid var(--glass-border);
+        overflow: hidden;
+      }
+    }
+
+    /* Layar Login / PIN */
+    #login-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .logo-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #007AFF, #5856D6);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(0, 122, 255, 0.28);
+    }
+
+    #login-screen h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    #login-screen p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .input-group {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid #d1d1d6;
+      background: rgba(255, 255, 255, 0.95);
+      font-size: 16px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .error-msg {
+      color: #ff3b30;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    /* Header Chat */
+    header {
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .header-info h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .header-info span {
+      font-size: 12px;
+      color: #34c759;
+      font-weight: 500;
+    }
+
+    .btn-logout {
+      background: rgba(0, 0, 0, 0.06);
+      border: none;
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    /* Area Pesan */
+    #chat-box {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .message-wrapper {
+      display: flex;
+      flex-direction: column;
+      max-width: 78%;
+    }
+
+    .message-wrapper.me {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .message-wrapper.other {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .sender-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      padding: 0 6px;
+    }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .me .bubble {
+      background: var(--bubble-me);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .other .bubble {
+      background: var(--bubble-other);
+      color: var(--text-dark);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-image {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 12px;
+      display: block;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+
+    .timestamp {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      padding: 0 4px;
+    }
+
+    /* Form Input Bawah */
+    .input-area {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-attach {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 122, 255, 0.1);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #message-input {
+      flex: 1;
+      padding: 10px 15px;
+      border-radius: 22px;
+      border: 1px solid #d1d1d6;
+      background: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    #send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #send-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+      transform: translateX(1px);
+    }
+
+    /* Modal Preview Foto Fullscreen */
+    #image-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    #image-modal img {
+      max-width: 100%;
+      max-height: 90dvh;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Layar Masuk Keluarga -->
+  <div id="login-screen">
+    <div class="logo-circle">CK</div>
+    <h1>CeritaKita</h1>
+    <p>Ruang obrolan pribadi khusus keluarga</p>
+    
+    <div class="input-group">
+      <input type="text" id="username-input" placeholder="Nama Panggilan (misal: Ayah, Ibu, Adik)" maxlength="20">
+    </div>
+    <div class="input-group">
+      <input type="password" id="pin-input" placeholder="Masukkan PIN Keluarga" inputmode="numeric">
+    </div>
+    
+    <button class="btn-primary" id="join-btn">Masuk ke Ruang Obrolan</button>
+    <div class="error-msg" id="login-error">Nama harus diisi dan PIN keluarga harus benar!</div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-info">
+      <h2>CeritaKita</h2>
+      <span id="active-user-label">● Terhubung</span>
+    </div>
+    <button class="btn-logout" id="logout-btn">Keluar</button>
+  </header>
+
+  <!-- Daftar Chat -->
+  <div id="chat-box">
+    <div class="empty-state" id="empty-state">Belum ada obrolan. Mulai sapa keluarga Anda!</div>
+  </div>
+
+  <!-- Input Pesan & Foto -->
+  <form class="input-area" id="chat-form">
+    <input type="file" id="image-input" accept="image/*" hidden>
+    <button type="button" class="btn-attach" id="attach-btn" title="Kirim Foto" aria-label="Kirim Foto">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+        <polyline points="21 15 16 10 5 21"></polyline>
+      </svg>
+    </button>
+    <input type="text" id="message-input" placeholder="Tulis cerita hari ini..." autocomplete="off">
+    <button type="submit" id="send-btn" aria-label="Kirim">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </form>
+</div>
+
+<!-- Modal Lihat Foto Besar -->
+<div id="image-modal" onclick="this.style.display='none'">
+  <img id="modal-img" src="" alt="Preview Foto">
+</div>
+
+<!-- Script PWA Manifest Otomatis (Tanpa Perlu File Terpisah) -->
+<script>
+  (function setupPWA() {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#007AFF"/><stop offset="100%" stop-color="#5856D6"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><text x="50%" y="54%" font-family="-apple-system, sans-serif" font-size="210" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">CK</text></svg>`;
+    const iconUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
+    document.getElementById("apple-icon").href = iconUrl;
+
+    const manifest = {
+      name: "CeritaKita - Chat Keluarga",
+      short_name: "CeritaKita",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#e0eafc",
+      theme_color: "#007AFF",
+      icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+    document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
+  })();
+</script>
+
+<!-- Firebase SDK & Logika Aplikasi -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, push, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  // Konfigurasi Firebase CeritaKita
+  const firebaseConfig = {
+    apiKey: "AIzaSyA52PPq_o1vvOCteDgMjeTP2Q_cDbwMHNg",
+    authDomain: "ceritakita-b8140.firebaseapp.com",
+    databaseURL: "https://ceritakita-b8140-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "ceritakita-b8140",
+    storageBucket: "ceritakita-b8140.firebasestorage.app",
+    messagingSenderId: "872210949223",
+    appId: "1:872210949223:web:f332ea9cc60e77f264a0c2"
+  };
+
+  // ==========================================
+  // ATUR PIN RAHASIA KELUARGA DI SINI
+  // ==========================================
+  const FAMILY_PIN = "123456"; // Ubah sesuai keinginan keluarga Anda
+
+  // Inisialisasi Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const messagesRef = ref(db, "ceritakita_messages");
+
+  // Elemen DOM
+  const loginScreen = document.getElementById("login-screen");
+  const usernameInput = document.getElementById("username-input");
+  const pinInput = document.getElementById("pin-input");
+  const joinBtn = document.getElementById("join-btn");
+  const loginError = document.getElementById("login-error");
+  const logoutBtn = document.getElementById("logout-btn");
+  const activeUserLabel = document.getElementById("active-user-label");
+  const chatBox = document.getElementById("chat-box");
+  const emptyState = document.getElementById("empty-state");
+  const chatForm = document.getElementById("chat-form");
+  const messageInput = document.getElementById("message-input");
+  const attachBtn = document.getElementById("attach-btn");
+  const imageInput = document.getElementById("image-input");
+  const imageModal = document.getElementById("image-modal");
+  const modalImg = document.getElementById("modal-img");
+
+  let currentUser = localStorage.getItem("ceritakita_user") || "";
+  let isAuthenticated = localStorage.getItem("ceritakita_auth") === "true";
+
+  // Cek sesi login tersimpan
+  function checkSession() {
+    if (isAuthenticated && currentUser) {
+      loginScreen.style.display = "none";
+      activeUserLabel.textContent = `● Masuk sebagai ${currentUser}`;
+    } else {
+      loginScreen.style.display = "flex";
+    }
+  }
+
+  // Proses Masuk
+  joinBtn.addEventListener("click", () => {
+    const name = usernameInput.value.trim();
+    const pin = pinInput.value.trim();
+
+    if (name.length > 0 && pin === FAMILY_PIN) {
+      currentUser = name;
+      isAuthenticated = true;
+      localStorage.setItem("ceritakita_user", currentUser);
+      localStorage.setItem("ceritakita_auth", "true");
+      loginError.style.display = "none";
+      checkSession();
+    } else {
+      loginError.style.display = "block";
+    }
+  });
+
+  // Tekan Enter di kolom PIN untuk masuk
+  pinInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") joinBtn.click();
+  });
+
+  // Proses Keluar
+  logoutBtn.addEventListener("click", () => {
+    localStorage.removeItem("ceritakita_user");
+    localStorage.removeItem("ceritakita_auth");
+    currentUser = "";
+    isAuthenticated = false;
+    pinInput.value = "";
+    checkSession();
+  });
+
+  // Kirim Pesan Teks
+  chatForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = messageInput.value.trim();
+    if (!text || !currentUser) return;
+
+    push(messagesRef, {
+      sender: currentUser,
+      type: "text",
+      text: text,
+      timestamp: Date.now()
+    });
+
+    messageInput.value = "";
+  });
+
+  // Trigger Pilih Foto
+  attachBtn.addEventListener("click", () => {
+    imageInput.click();
+  });
+
+  // Kompresi & Kirim Foto
+  imageInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file || !currentUser) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const MAX_WIDTH = 720; // Resize agar hemat kuota Firebase
+        let width = img.width;
+        let height = img.height;
+
+        if (width > MAX_WIDTH) {
+          height *= MAX_WIDTH / width;
+          width = MAX_WIDTH;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.65);
+
+        push(messagesRef, {
+          sender: currentUser,
+          type: "image",
+          imageData: compressedBase64,
+          timestamp: Date.now()
+        });
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+    imageInput.value = ""; // Reset input
+  });
+
+  // Format Waktu (HH:MM)
+  function formatTime(ts) {
+    const date = new Date(ts);
+    return date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // Tampilkan Pesan ke Layar (Ambil 100 pesan terakhir)
+  const recentMessagesQuery = query(messagesRef, limitToLast(100));
+  onChildAdded(recentMessagesQuery, (snapshot) => {
+    const data = snapshot.val();
+    if (!data) return;
+
+    if (emptyState) emptyState.style.display = "none";
+
+    const isMe = data.sender.toLowerCase() === currentUser.toLowerCase();
+    const wrapper = document.createElement("div");
+    wrapper.className = `message-wrapper ${isMe ? "me" : "other"}`;
+
+    if (!isMe) {
+      const senderEl = document.createElement("div");
+      senderEl.className = "sender-name";
+      senderEl.textContent = data.sender;
+      wrapper.appendChild(senderEl);
+    }
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    if (data.type === "image" && data.imageData) {
+      const imgEl = document.createElement("img");
+      imgEl.src = data.imageData;
+      imgEl.className = "chat-image";
+      imgEl.alt = "Foto keluarga";
+      imgEl.onclick = () => {
+        modalImg.src = data.imageData;
+        imageModal.style.display = "flex";
+      };
+      bubble.appendChild(imgEl);
+    } else if (data.text) {
+      const safeText = document.createTextNode(data.text);
+      bubble.appendChild(safeText);
+    }
+
+    const timeEl = document.createElement("div");
+    timeEl.className = "timestamp";
+    timeEl.textContent = formatTime(data.timestamp);
+
+    wrapper.appendChild(bubble);
+    wrapper.appendChild(timeEl);
+    chatBox.appendChild(wrapper);
+
+    // Auto-scroll ke pesan terbaru
+    chatBox.scrollTop = chatBox.scrollHeight;
+  });
+
+  checkSession();
+</script>
+</body>
+</html>
