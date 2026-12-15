@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#007AFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CeritaKita">
   <title>CeritaKita - Ruang Obrolan Keluarga</title>
   
-  <!-- Terhubung ke file fisik manifest.json & icon-512.png untuk PWABuilder -->
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
   <link rel="apple-touch-icon" href="/icon-512.png">
@@ -17,25 +16,31 @@
   <style>
     :root {
       --primary: #007AFF;
-      --bg-gradient: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
-      --glass-bg: rgba(255, 255, 255, 0.82);
-      --glass-border: rgba(255, 255, 255, 0.55);
-      --bubble-me: #007AFF;
-      --bubble-other: #ffffff;
-      --text-dark: #1c1c1e;
-      --text-muted: #6e6e73;
+      --primary-grad: linear-gradient(135deg, #0A84FF 0%, #0051D5 100%);
+      --glass-surface: rgba(255, 255, 255, 0.56);
+      --glass-elevated: rgba(255, 255, 255, 0.74);
+      --specular-border: rgba(255, 255, 255, 0.85);
+      --inner-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(0, 0, 0, 0.04);
+      --text-dark: #111113;
+      --text-muted: #5c5c63;
+      --accent-green: #28cd41;
+      --danger: #ff3b30;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: var(--bg-gradient);
+      background: 
+        radial-gradient(circle at 12% 18%, rgba(114, 182, 255, 0.55) 0%, transparent 46%),
+        radial-gradient(circle at 88% 15%, rgba(190, 168, 255, 0.5) 0%, transparent 48%),
+        radial-gradient(circle at 75% 88%, rgba(132, 232, 215, 0.48) 0%, transparent 50%),
+        linear-gradient(160deg, #eef4fc 0%, #dfe9f7 100%);
       height: 100dvh;
       display: flex;
       justify-content: center;
@@ -46,127 +51,193 @@
 
     .app-container {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       height: 100dvh;
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      background: var(--glass-surface);
+      backdrop-filter: blur(36px) saturate(185%);
+      -webkit-backdrop-filter: blur(36px) saturate(185%);
       display: flex;
       flex-direction: column;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
       position: relative;
+      overflow: hidden;
     }
 
     @media (min-width: 500px) {
       .app-container {
         height: 92dvh;
-        border-radius: 28px;
-        border: 1px solid var(--glass-border);
-        overflow: hidden;
+        border-radius: 38px;
+        border: 1.5px solid var(--specular-border);
+        box-shadow: 
+          0 24px 60px rgba(15, 35, 75, 0.14),
+          var(--inner-shadow);
       }
     }
 
-    /* Layar Login / PIN */
+    /* =========================================
+       LAYAR LOGIN iOS 27 LIQUID GLASS
+       ========================================= */
     #login-screen {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(25px);
-      -webkit-backdrop-filter: blur(25px);
+      background: rgba(244, 248, 255, 0.78);
+      backdrop-filter: blur(42px) saturate(200%);
+      -webkit-backdrop-filter: blur(42px) saturate(200%);
       z-index: 100;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 32px;
+      padding: 28px;
       text-align: center;
     }
 
-    .logo-circle {
-      width: 76px;
-      height: 76px;
-      border-radius: 22px;
-      background: linear-gradient(135deg, #007AFF, #5856D6);
+    .logo-squircle {
+      width: 82px;
+      height: 82px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #0A84FF 0%, #5E5CE6 100%);
       color: white;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 32px;
       font-weight: 700;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 24px rgba(0, 122, 255, 0.28);
+      letter-spacing: -0.5px;
+      margin-bottom: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 
+        0 14px 30px rgba(10, 132, 255, 0.32),
+        inset 0 2px 4px rgba(255, 255, 255, 0.55);
     }
 
     #login-screen h1 {
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 700;
+      letter-spacing: -0.6px;
       margin-bottom: 6px;
     }
 
     #login-screen p {
       color: var(--text-muted);
       font-size: 14px;
-      margin-bottom: 28px;
+      margin-bottom: 22px;
+    }
+
+    /* Pilihan Cepat 5 Anggota Keluarga */
+    .quick-users {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    .user-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--specular-border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), var(--inner-shadow);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .user-chip:hover {
+      background: rgba(255, 255, 255, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .user-chip.selected {
+      background: var(--primary-grad);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.28);
+    }
+
+    .login-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--specular-border);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), var(--inner-shadow);
     }
 
     .input-group {
       width: 100%;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+
+    .input-group:last-of-type {
+      margin-bottom: 0;
     }
 
     .input-group input {
       width: 100%;
       padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid #d1d1d6;
-      background: rgba(255, 255, 255, 0.95);
-      font-size: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+      font-size: 15px;
+      color: var(--text-dark);
       outline: none;
-      transition: border 0.2s;
+      transition: all 0.2s;
     }
 
     .input-group input:focus {
+      background: #ffffff;
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
     }
 
     .btn-primary {
       width: 100%;
       padding: 15px;
-      border-radius: 14px;
-      border: none;
-      background: var(--primary);
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: var(--primary-grad);
       color: white;
       font-size: 16px;
       font-weight: 600;
+      letter-spacing: -0.2px;
       cursor: pointer;
-      margin-top: 8px;
-      transition: transform 0.1s, opacity 0.2s;
+      margin-top: 16px;
+      box-shadow: 
+        0 10px 24px rgba(0, 122, 255, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.12s, opacity 0.2s;
     }
 
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.98);
-      opacity: 0.9;
+    .btn-primary:active {
+      transform: scale(0.97);
+      opacity: 0.92;
     }
 
     .error-msg {
-      color: #ff3b30;
+      color: var(--danger);
       font-size: 13px;
-      margin-top: 12px;
+      font-weight: 500;
+      margin-top: 14px;
       display: none;
     }
 
-    /* Header Chat */
+    /* =========================================
+       HEADER FLOATING GLASS
+       ========================================= */
     header {
-      padding: 13px 16px;
-      background: rgba(255, 255, 255, 0.76);
-      backdrop-filter: blur(15px);
-      -webkit-backdrop-filter: blur(15px);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      margin: 12px 14px 4px 14px;
+      padding: 11px 15px;
+      border-radius: 24px;
+      background: var(--glass-elevated);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--specular-border);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05), var(--inner-shadow);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -180,8 +251,9 @@
     }
 
     .header-info h2 {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
+      letter-spacing: -0.3px;
     }
 
     .status-row {
@@ -196,14 +268,14 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background-color: #34c759;
+      background-color: var(--accent-green);
       flex-shrink: 0;
-      box-shadow: 0 0 0 2px rgba(52, 199, 89, 0.22);
+      box-shadow: 0 0 0 3px rgba(40, 205, 65, 0.22);
     }
 
     #status-subtitle {
       font-size: 12px;
-      color: #28a745;
+      color: #1f9d35;
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
@@ -218,43 +290,52 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
-    .btn-sound {
-      background: rgba(0, 0, 0, 0.06);
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+    .btn-glass-icon {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--text-dark);
       cursor: pointer;
+      transition: transform 0.1s;
     }
 
-    .btn-sound.muted {
-      color: #ff3b30;
-      opacity: 0.7;
+    .btn-glass-icon:active {
+      transform: scale(0.92);
+    }
+
+    .btn-glass-icon.muted {
+      color: var(--danger);
+      opacity: 0.75;
     }
 
     .btn-logout {
-      background: rgba(0, 0, 0, 0.06);
-      border: none;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
       padding: 7px 13px;
-      border-radius: 12px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
     }
 
-    /* Area Pesan */
+    /* =========================================
+       AREA PESAN & GELEMBUNG LIQUID GLASS
+       ========================================= */
     #chat-box {
       flex: 1;
-      padding: 16px;
+      padding: 12px 16px 16px 16px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -268,23 +349,24 @@
       font-size: 13px;
       margin: auto;
       padding: 20px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 20px;
+      border: 1px solid var(--specular-border);
     }
 
-    /* Pemisah Tanggal Otomatis */
     .date-divider {
       align-self: center;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--specular-border);
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 600;
-      padding: 4px 12px;
-      border-radius: 14px;
+      padding: 5px 14px;
+      border-radius: 999px;
       margin: 6px 0 2px 0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-      letter-spacing: 0.2px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), var(--inner-shadow);
     }
 
     .message-wrapper {
@@ -308,17 +390,16 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
-      margin-bottom: 3px;
-      padding: 0 6px;
+      margin-bottom: 4px;
+      padding: 0 8px;
     }
 
     .bubble {
-      padding: 10px 14px;
-      border-radius: 18px;
+      padding: 11px 15px;
+      border-radius: 22px;
       font-size: 15px;
-      line-height: 1.4;
+      line-height: 1.42;
       word-wrap: break-word;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
 
     .bubble.has-image {
@@ -326,22 +407,32 @@
     }
 
     .me .bubble {
-      background: var(--bubble-me);
+      background: var(--primary-grad);
       color: white;
-      border-bottom-right-radius: 4px;
+      border-bottom-right-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 
+        0 6px 18px rgba(0, 122, 255, 0.22),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
     }
 
     .other .bubble {
-      background: var(--bubble-other);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: var(--text-dark);
-      border-bottom-left-radius: 4px;
+      border-bottom-left-radius: 6px;
+      border: 1px solid var(--specular-border);
+      box-shadow: 
+        0 4px 14px rgba(0, 0, 0, 0.05),
+        var(--inner-shadow);
     }
 
-    /* Kutipan Balasan (Reply) di dalam Bubble */
+    /* Kutipan Balasan (Reply) */
     .reply-quote {
       font-size: 12px;
-      padding: 6px 9px;
-      border-radius: 10px;
+      padding: 7px 10px;
+      border-radius: 13px;
       margin-bottom: 6px;
       border-left: 3px solid;
       line-height: 1.3;
@@ -350,7 +441,7 @@
     .me .reply-quote {
       background: rgba(255, 255, 255, 0.18);
       border-left-color: #ffffff;
-      color: rgba(255, 255, 255, 0.95);
+      color: rgba(255, 255, 255, 0.96);
     }
 
     .other .reply-quote {
@@ -376,45 +467,45 @@
     .chat-image {
       max-width: 100%;
       max-height: 260px;
-      border-radius: 13px;
+      border-radius: 17px;
       display: block;
       cursor: pointer;
       object-fit: cover;
     }
 
     .image-caption {
-      padding: 6px 8px 3px 8px;
+      padding: 7px 9px 3px 9px;
       font-size: 14px;
     }
 
-    /* Pesan Terhapus */
     .bubble.deleted-bubble {
-      background: rgba(142, 142, 147, 0.16) !important;
+      background: rgba(255, 255, 255, 0.45) !important;
       color: var(--text-muted) !important;
+      border: 1px dashed rgba(0, 0, 0, 0.15) !important;
       font-style: italic;
       font-size: 13px;
-      box-shadow: none;
+      box-shadow: none !important;
     }
 
-    /* Pil Reaksi Emoji di Bawah Bubble */
+    /* Pil Reaksi Emoji */
     .reactions-row {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
     .reaction-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 7px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--specular-border);
       font-size: 12px;
       cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
       transition: transform 0.1s;
     }
 
@@ -423,8 +514,8 @@
     }
 
     .reaction-pill.reacted-by-me {
-      background: rgba(0, 122, 255, 0.14);
-      border-color: rgba(0, 122, 255, 0.45);
+      background: rgba(0, 122, 255, 0.16);
+      border-color: rgba(0, 122, 255, 0.5);
       color: var(--primary);
       font-weight: 600;
     }
@@ -433,19 +524,18 @@
       font-size: 11px;
     }
 
-    /* Popup Pemilih Reaksi Cepat */
     .reaction-picker {
       display: none;
       align-items: center;
       gap: 4px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      border-radius: 20px;
-      padding: 4px 8px;
-      margin-top: 4px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--specular-border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      margin-top: 5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
       z-index: 20;
     }
 
@@ -464,16 +554,15 @@
     }
 
     .emoji-choice:hover {
-      transform: scale(1.22);
+      transform: scale(1.24);
     }
 
-    /* Baris Waktu + Tombol Reaksi, Balas & Hapus */
     .meta-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 3px;
-      padding: 0 4px;
+      margin-top: 4px;
+      padding: 0 6px;
     }
 
     .timestamp {
@@ -503,15 +592,28 @@
     }
 
     .msg-action-btn.delete-btn {
-      color: #ff3b30;
+      color: var(--danger);
     }
 
-    /* Bar Pratinjau Balas Pesan (Reply) */
-    #reply-bar {
+    /* =========================================
+       KAPSUL PRATINJAU & INPUT MELAYANG BAWAH
+       ========================================= */
+    .bottom-dock {
+      padding: 6px 14px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #reply-bar, #preview-bar {
       display: none;
-      padding: 8px 14px;
-      background: rgba(255, 255, 255, 0.94);
-      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 9px 14px;
+      border-radius: 20px;
+      background: var(--glass-elevated);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--specular-border);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -537,17 +639,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Bar Pratinjau Foto Sebelum Dikirim */
-    #preview-bar {
-      display: none;
-      padding: 10px 14px;
-      background: rgba(255, 255, 255, 0.94);
-      border-top: 1px solid rgba(0, 0, 0, 0.08);
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
     .preview-info {
       display: flex;
       align-items: center;
@@ -555,11 +646,11 @@
     }
 
     #preview-thumb {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       object-fit: cover;
-      border: 1px solid #d1d1d6;
+      border: 1px solid var(--specular-border);
     }
 
     #preview-size {
@@ -569,25 +660,28 @@
 
     .btn-cancel-bar {
       background: rgba(255, 59, 48, 0.12);
-      color: #ff3b30;
+      color: var(--danger);
       border: none;
-      padding: 6px 11px;
-      border-radius: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    /* Form Input Bawah */
     .input-area {
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(15px);
-      -webkit-backdrop-filter: blur(15px);
-      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 6px 7px;
+      border-radius: 999px;
+      background: var(--glass-elevated);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border: 1.5px solid var(--specular-border);
+      box-shadow: 
+        0 8px 26px rgba(0, 0, 0, 0.08),
+        var(--inner-shadow);
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
 
@@ -596,42 +690,58 @@
       height: 38px;
       border-radius: 50%;
       border: none;
-      background: rgba(0, 122, 255, 0.1);
+      background: rgba(0, 122, 255, 0.12);
       color: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      transition: transform 0.1s;
+    }
+
+    .btn-attach:active {
+      transform: scale(0.92);
     }
 
     #message-input {
       flex: 1;
-      padding: 10px 15px;
-      border-radius: 22px;
-      border: 1px solid #d1d1d6;
-      background: white;
+      padding: 9px 10px;
+      border: none;
+      background: transparent;
       font-size: 15px;
+      color: var(--text-dark);
       outline: none;
+    }
+
+    #message-input::placeholder {
+      color: #86868b;
     }
 
     #send-btn {
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      border: none;
-      background: var(--primary);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: var(--primary-grad);
       color: white;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+      transition: transform 0.1s;
+    }
+
+    #send-btn:active:not(:disabled) {
+      transform: scale(0.92);
     }
 
     #send-btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
     #send-btn svg {
@@ -646,11 +756,13 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.9);
+      background: rgba(10, 12, 18, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       z-index: 200;
       justify-content: center;
       align-items: center;
-      padding: 16px;
+      padding: 18px;
       flex-direction: column;
       gap: 14px;
     }
@@ -658,36 +770,51 @@
     #image-modal img {
       max-width: 100%;
       max-height: 82dvh;
-      border-radius: 12px;
+      border-radius: 22px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
     }
 
     .modal-hint {
-      color: rgba(255, 255, 255, 0.7);
+      color: rgba(255, 255, 255, 0.78);
       font-size: 13px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 14px;
+      border-radius: 999px;
     }
   </style>
 </head>
 <body>
 
 <div class="app-container">
-  <!-- Layar Masuk Keluarga -->
+  <!-- Layar Masuk 5 Anggota Keluarga -->
   <div id="login-screen">
-    <div class="logo-circle">CK</div>
+    <div class="logo-squircle">CK</div>
     <h1>CeritaKita</h1>
-    <p>Ruang obrolan pribadi khusus keluarga</p>
-    
-    <div class="input-group">
-      <input type="text" id="username-input" placeholder="Nama Panggilan (misal: Ayah, Ibu, Adik)" maxlength="20">
+    <p>Pilih akun keluarga atau masukkan username & password</p>
+
+    <!-- Tombol Pilih Cepat 5 User -->
+    <div class="quick-users" id="quick-users">
+      <button type="button" class="user-chip" data-user="papah">Papah</button>
+      <button type="button" class="user-chip" data-user="mamah">Mamah</button>
+      <button type="button" class="user-chip" data-user="andra">Andra</button>
+      <button type="button" class="user-chip" data-user="radit">Radit</button>
+      <button type="button" class="user-chip" data-user="elsa">Elsa</button>
     </div>
-    <div class="input-group">
-      <input type="password" id="pin-input" placeholder="Masukkan PIN Keluarga" inputmode="numeric">
+    
+    <div class="login-card">
+      <div class="input-group">
+        <input type="text" id="username-input" placeholder="Username (papah, mamah, andra, radit, elsa)" autocomplete="username">
+      </div>
+      <div class="input-group">
+        <input type="password" id="password-input" placeholder="Masukkan Password" inputmode="numeric" autocomplete="current-password">
+      </div>
     </div>
     
     <button class="btn-primary" id="join-btn">Masuk ke Ruang Obrolan</button>
-    <div class="error-msg" id="login-error">Nama harus diisi dan PIN keluarga harus benar!</div>
+    <div class="error-msg" id="login-error">Username atau password tidak sesuai!</div>
   </div>
 
-  <!-- Header -->
+  <!-- Header Floating Glass -->
   <header>
     <div class="header-info">
       <h2>CeritaKita</h2>
@@ -697,7 +824,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="btn-sound" id="sound-toggle-btn" title="Suara Notifikasi" aria-label="Suara Notifikasi">
+      <button class="btn-glass-icon" id="sound-toggle-btn" title="Suara Notifikasi" aria-label="Suara Notifikasi">
         <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -718,42 +845,45 @@
     <div class="empty-state" id="empty-state">Belum ada obrolan. Mulai sapa keluarga Anda!</div>
   </div>
 
-  <!-- Pratinjau Balas Pesan (Reply) -->
-  <div id="reply-bar">
-    <div class="reply-bar-content">
-      <div class="reply-bar-title" id="reply-bar-sender">Membalas...</div>
-      <div class="reply-bar-snippet" id="reply-bar-text"></div>
-    </div>
-    <button type="button" class="btn-cancel-bar" id="cancel-reply-btn">Batal</button>
-  </div>
-
-  <!-- Pratinjau Foto Sebelum Dikirim -->
-  <div id="preview-bar">
-    <div class="preview-info">
-      <img id="preview-thumb" src="" alt="Pratinjau">
-      <div>
-        <div style="font-size: 13px; font-weight: 600;">Foto siap dikirim</div>
-        <div id="preview-size">Mengompresi...</div>
+  <!-- Area Bawah Melayang -->
+  <div class="bottom-dock">
+    <!-- Pratinjau Balas Pesan (Reply) -->
+    <div id="reply-bar">
+      <div class="reply-bar-content">
+        <div class="reply-bar-title" id="reply-bar-sender">Membalas...</div>
+        <div class="reply-bar-snippet" id="reply-bar-text"></div>
       </div>
+      <button type="button" class="btn-cancel-bar" id="cancel-reply-btn">Batal</button>
     </div>
-    <button type="button" class="btn-cancel-bar" id="cancel-preview-btn">Batal</button>
-  </div>
 
-  <!-- Input Pesan & Foto -->
-  <form class="input-area" id="chat-form">
-    <input type="file" id="image-input" accept="image/*" hidden>
-    <button type="button" class="btn-attach" id="attach-btn" title="Kirim Foto" aria-label="Kirim Foto">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-        <polyline points="21 15 16 10 5 21"></polyline>
-      </svg>
-    </button>
-    <input type="text" id="message-input" placeholder="Tulis cerita atau keterangan foto..." autocomplete="off">
-    <button type="submit" id="send-btn" aria-label="Kirim">
-      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-    </button>
-  </form>
+    <!-- Pratinjau Foto Sebelum Dikirim -->
+    <div id="preview-bar">
+      <div class="preview-info">
+        <img id="preview-thumb" src="" alt="Pratinjau">
+        <div>
+          <div style="font-size: 13px; font-weight: 600;">Foto siap dikirim</div>
+          <div id="preview-size">Mengompresi...</div>
+        </div>
+      </div>
+      <button type="button" class="btn-cancel-bar" id="cancel-preview-btn">Batal</button>
+    </div>
+
+    <!-- Kapsul Input Pesan & Foto -->
+    <form class="input-area" id="chat-form">
+      <input type="file" id="image-input" accept="image/*" hidden>
+      <button type="button" class="btn-attach" id="attach-btn" title="Kirim Foto" aria-label="Kirim Foto">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+      </button>
+      <input type="text" id="message-input" placeholder="Tulis pesan untuk keluarga..." autocomplete="off">
+      <button type="submit" id="send-btn" aria-label="Kirim">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </form>
+  </div>
 </div>
 
 <!-- Modal Lihat Foto Besar -->
@@ -788,21 +918,29 @@
     appId: "1:872210949223:web:f332ea9cc60e77f264a0c2"
   };
 
-  const FALLBACK_PIN = "123456";
+  // Daftar Eksklusif 5 Akun Anggota Keluarga
+  const FAMILY_USERS = {
+    papah: { password: "110182", displayName: "Papah" },
+    mamah: { password: "080482", displayName: "Mamah" },
+    andra: { password: "230907", displayName: "Andra" },
+    radit: { password: "080210", displayName: "Radit" },
+    elsa:  { password: "030714", displayName: "Elsa" }
+  };
+
   const QUICK_EMOJIS = ["❤️", "👍", "😂", "😮", "🙏"];
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   const messagesRef = ref(db, "ceritakita_messages");
-  const pinRef = ref(db, "config/family_pin");
   const typingRef = ref(db, "ceritakita_typing");
   const presenceRef = ref(db, "ceritakita_presence");
   const connectedRef = ref(db, ".info/connected");
 
   // Elemen DOM
   const loginScreen = document.getElementById("login-screen");
+  const quickUsersContainer = document.getElementById("quick-users");
   const usernameInput = document.getElementById("username-input");
-  const pinInput = document.getElementById("pin-input");
+  const passwordInput = document.getElementById("password-input");
   const joinBtn = document.getElementById("join-btn");
   const loginError = document.getElementById("login-error");
   const logoutBtn = document.getElementById("logout-btn");
@@ -842,9 +980,29 @@
   let onlineNamesList = [];
   let activeTypersList = [];
 
+  // Validasi sesi tersimpan agar hanya 1 dari 5 akun valid yang diizinkan
+  const validDisplayNames = Object.values(FAMILY_USERS).map((u) => u.displayName);
+  if (isAuthenticated && !validDisplayNames.includes(currentUser)) {
+    isAuthenticated = false;
+    currentUser = "";
+    localStorage.removeItem("ceritakita_user");
+    localStorage.removeItem("ceritakita_auth");
+  }
+
   function getSafeUserKey(name) {
     return name.toLowerCase().replace(/[^a-z0-9]/g, "_") || "user";
   }
+
+  // Pilih cepat username dari tombol chip
+  quickUsersContainer.querySelectorAll(".user-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      quickUsersContainer.querySelectorAll(".user-chip").forEach((c) => c.classList.remove("selected"));
+      chip.classList.add("selected");
+      usernameInput.value = chip.dataset.user;
+      loginError.style.display = "none";
+      passwordInput.focus();
+    });
+  });
 
   // 1. EFEK SUARA NOTIFIKASI LEMBUT
   function updateSoundUI() {
@@ -1017,55 +1175,67 @@
     }
   });
 
-  // 3. SESI LOGIN & PIN KELUARGA
+  // 3. SESI LOGIN EKSKLUSIF 5 USER
   function checkSession() {
     if (isAuthenticated && currentUser) {
       loginScreen.style.display = "none";
       registerMyPresence();
       renderHeaderStatus();
+      // Perbarui tampilan posisi bubble milik sendiri/orang lain setelah login
+      refreshBubbleAlignment();
     } else {
       loginScreen.style.display = "flex";
     }
   }
 
-  joinBtn.addEventListener("click", async () => {
-    const name = usernameInput.value.trim();
-    const pin = pinInput.value.trim();
+  function refreshBubbleAlignment() {
+    chatBox.querySelectorAll(".message-wrapper").forEach((wrapper) => {
+      const sender = wrapper.dataset.sender || "";
+      const isMe = currentUser && sender.toLowerCase() === currentUser.toLowerCase();
+      wrapper.classList.remove("me", "other");
+      wrapper.classList.add(isMe ? "me" : "other");
 
-    if (!name || !pin) {
-      loginError.textContent = "Nama panggilan dan PIN wajib diisi!";
+      const senderLabel = wrapper.querySelector(".sender-name");
+      if (isMe && senderLabel) {
+        senderLabel.style.display = "none";
+      } else if (!isMe && senderLabel) {
+        senderLabel.style.display = "block";
+      }
+    });
+  }
+
+  joinBtn.addEventListener("click", () => {
+    const rawUser = usernameInput.value.trim().toLowerCase();
+    const rawPass = passwordInput.value.trim();
+
+    if (!rawUser || !rawPass) {
+      loginError.textContent = "Username dan password wajib diisi!";
       loginError.style.display = "block";
       return;
     }
 
-    joinBtn.disabled = true;
-    joinBtn.textContent = "Memeriksa PIN...";
-    loginError.style.display = "none";
-
-    try {
-      const snapshot = await get(pinRef);
-      const validPin = snapshot.exists() ? String(snapshot.val()).trim() : FALLBACK_PIN;
-
-      if (pin === validPin) {
-        currentUser = name;
-        isAuthenticated = true;
-        localStorage.setItem("ceritakita_user", currentUser);
-        localStorage.setItem("ceritakita_auth", "true");
-        checkSession();
-      } else {
-        loginError.textContent = "PIN keluarga salah! Silakan coba lagi.";
-        loginError.style.display = "block";
-      }
-    } catch (error) {
-      loginError.textContent = "Gagal terhubung ke server. Periksa koneksi internet Anda.";
+    const account = FAMILY_USERS[rawUser];
+    if (!account) {
+      loginError.textContent = "Username tidak terdaftar! Hanya untuk Papah, Mamah, Andra, Radit, atau Elsa.";
       loginError.style.display = "block";
-    } finally {
-      joinBtn.disabled = false;
-      joinBtn.textContent = "Masuk ke Ruang Obrolan";
+      return;
     }
+
+    if (account.password !== rawPass) {
+      loginError.textContent = "Password salah! Silakan periksa kembali.";
+      loginError.style.display = "block";
+      return;
+    }
+
+    loginError.style.display = "none";
+    currentUser = account.displayName;
+    isAuthenticated = true;
+    localStorage.setItem("ceritakita_user", currentUser);
+    localStorage.setItem("ceritakita_auth", "true");
+    checkSession();
   });
 
-  pinInput.addEventListener("keypress", (e) => {
+  passwordInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") joinBtn.click();
   });
 
@@ -1075,7 +1245,8 @@
     localStorage.removeItem("ceritakita_auth");
     currentUser = "";
     isAuthenticated = false;
-    pinInput.value = "";
+    passwordInput.value = "";
+    quickUsersContainer.querySelectorAll(".user-chip").forEach((c) => c.classList.remove("selected"));
     checkSession();
   });
 
@@ -1311,7 +1482,7 @@
       lastRenderedDateKey = currentMsgDateKey;
     }
 
-    const isMe = data.sender.toLowerCase() === currentUser.toLowerCase();
+    const isMe = currentUser && data.sender.toLowerCase() === currentUser.toLowerCase();
 
     if (initialLoadDone && !isMe && isAuthenticated) {
       playSoftNotification();
@@ -1320,13 +1491,13 @@
     const wrapper = document.createElement("div");
     wrapper.className = `message-wrapper ${isMe ? "me" : "other"}`;
     wrapper.dataset.key = msgKey;
+    wrapper.dataset.sender = data.sender;
 
-    if (!isMe) {
-      const senderEl = document.createElement("div");
-      senderEl.className = "sender-name";
-      senderEl.textContent = data.sender;
-      wrapper.appendChild(senderEl);
-    }
+    const senderEl = document.createElement("div");
+    senderEl.className = "sender-name";
+    senderEl.textContent = data.sender;
+    if (isMe) senderEl.style.display = "none";
+    wrapper.appendChild(senderEl);
 
     const bubble = document.createElement("div");
     bubble.className = "bubble";

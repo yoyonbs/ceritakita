@@ -1,4 +1,4 @@
-const CACHE_NAME = "ceritakita-v1";
+const CACHE_NAME = "ceritakita-ios27-v1";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
