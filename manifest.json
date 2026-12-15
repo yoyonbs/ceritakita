@@ -1,15 +1,28 @@
 {
-  "name": "CeritaKita - Chat Keluarga",
+  "id": "/",
+  "name": "CeritaKita - Ruang Obrolan Keluarga",
   "short_name": "CeritaKita",
-  "start_url": "./index.html",
+  "description": "Aplikasi ruang obrolan pribadi khusus keluarga.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#e0eafc",
   "theme_color": "#007AFF",
+  "lang": "id",
+  "categories": ["social", "communication"],
   "icons": [
     {
-      "src": "icon.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

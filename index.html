@@ -9,9 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="CeritaKita">
   <title>CeritaKita - Ruang Obrolan Keluarga</title>
   
-  <!-- PWA Manifest & Ikon Terintegrasi (1 File Mandiri) -->
-  <link rel="manifest" id="pwa-manifest">
-  <link rel="apple-touch-icon" id="apple-icon">
+  <!-- Terhubung ke file fisik manifest.json & icon-512.png untuk PWABuilder -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+  <link rel="apple-touch-icon" href="/icon-512.png">
 
   <style>
     :root {
@@ -142,7 +143,12 @@
       transition: transform 0.1s, opacity 0.2s;
     }
 
-    .btn-primary:active {
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary:active:not(:disabled) {
       transform: scale(0.98);
       opacity: 0.9;
     }
@@ -156,15 +162,21 @@
 
     /* Header Chat */
     header {
-      padding: 14px 18px;
-      background: rgba(255, 255, 255, 0.72);
+      padding: 13px 16px;
+      background: rgba(255, 255, 255, 0.76);
       backdrop-filter: blur(15px);
       -webkit-backdrop-filter: blur(15px);
       border-bottom: 1px solid rgba(0, 0, 0, 0.06);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       z-index: 10;
+    }
+
+    .header-info {
+      flex: 1;
+      min-width: 0;
     }
 
     .header-info h2 {
@@ -172,10 +184,60 @@
       font-weight: 700;
     }
 
-    .header-info span {
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      overflow: hidden;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #34c759;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(52, 199, 89, 0.22);
+    }
+
+    #status-subtitle {
       font-size: 12px;
-      color: #34c759;
+      color: #28a745;
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #status-subtitle.typing-active {
+      color: var(--primary);
+      font-style: italic;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-sound {
+      background: rgba(0, 0, 0, 0.06);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .btn-sound.muted {
+      color: #ff3b30;
+      opacity: 0.7;
     }
 
     .btn-logout {
@@ -196,7 +258,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       scroll-behavior: smooth;
     }
 
@@ -208,10 +270,28 @@
       padding: 20px;
     }
 
+    /* Pemisah Tanggal Otomatis */
+    .date-divider {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 14px;
+      margin: 6px 0 2px 0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      letter-spacing: 0.2px;
+    }
+
     .message-wrapper {
       display: flex;
       flex-direction: column;
-      max-width: 78%;
+      max-width: 80%;
+      position: relative;
     }
 
     .message-wrapper.me {
@@ -241,6 +321,10 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
 
+    .bubble.has-image {
+      padding: 6px;
+    }
+
     .me .bubble {
       background: var(--bubble-me);
       color: white;
@@ -253,20 +337,246 @@
       border-bottom-left-radius: 4px;
     }
 
+    /* Kutipan Balasan (Reply) di dalam Bubble */
+    .reply-quote {
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      border-left: 3px solid;
+      line-height: 1.3;
+    }
+
+    .me .reply-quote {
+      background: rgba(255, 255, 255, 0.18);
+      border-left-color: #ffffff;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .other .reply-quote {
+      background: rgba(0, 122, 255, 0.08);
+      border-left-color: var(--primary);
+      color: var(--text-dark);
+    }
+
+    .reply-quote-sender {
+      font-weight: 700;
+      font-size: 11px;
+      margin-bottom: 1px;
+    }
+
+    .reply-quote-text {
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
     .chat-image {
       max-width: 100%;
-      max-height: 240px;
-      border-radius: 12px;
+      max-height: 260px;
+      border-radius: 13px;
       display: block;
-      margin-top: 2px;
       cursor: pointer;
+      object-fit: cover;
+    }
+
+    .image-caption {
+      padding: 6px 8px 3px 8px;
+      font-size: 14px;
+    }
+
+    /* Pesan Terhapus */
+    .bubble.deleted-bubble {
+      background: rgba(142, 142, 147, 0.16) !important;
+      color: var(--text-muted) !important;
+      font-style: italic;
+      font-size: 13px;
+      box-shadow: none;
+    }
+
+    /* Pil Reaksi Emoji di Bawah Bubble */
+    .reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .reaction-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 0.1s;
+    }
+
+    .reaction-pill:active {
+      transform: scale(0.92);
+    }
+
+    .reaction-pill.reacted-by-me {
+      background: rgba(0, 122, 255, 0.14);
+      border-color: rgba(0, 122, 255, 0.45);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .reaction-count {
+      font-size: 11px;
+    }
+
+    /* Popup Pemilih Reaksi Cepat */
+    .reaction-picker {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 20px;
+      padding: 4px 8px;
+      margin-top: 4px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      z-index: 20;
+    }
+
+    .reaction-picker.open {
+      display: inline-flex;
+    }
+
+    .emoji-choice {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 8px;
+      transition: transform 0.12s;
+    }
+
+    .emoji-choice:hover {
+      transform: scale(1.22);
+    }
+
+    /* Baris Waktu + Tombol Reaksi, Balas & Hapus */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+      padding: 0 4px;
     }
 
     .timestamp {
       font-size: 10px;
       color: var(--text-muted);
-      margin-top: 3px;
-      padding: 0 4px;
+    }
+
+    .msg-action-btn {
+      background: none;
+      border: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.85;
+    }
+
+    .msg-action-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+
+    .msg-action-btn.react-trigger {
+      font-size: 13px;
+      text-decoration: none !important;
+    }
+
+    .msg-action-btn.delete-btn {
+      color: #ff3b30;
+    }
+
+    /* Bar Pratinjau Balas Pesan (Reply) */
+    #reply-bar {
+      display: none;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reply-bar-content {
+      border-left: 3px solid var(--primary);
+      padding-left: 10px;
+      overflow: hidden;
+    }
+
+    .reply-bar-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .reply-bar-snippet {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bar Pratinjau Foto Sebelum Dikirim */
+    #preview-bar {
+      display: none;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #preview-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #d1d1d6;
+    }
+
+    #preview-size {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-cancel-bar {
+      background: rgba(255, 59, 48, 0.12);
+      color: #ff3b30;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Form Input Bawah */
@@ -319,6 +629,11 @@
       flex-shrink: 0;
     }
 
+    #send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     #send-btn svg {
       width: 17px;
       height: 17px;
@@ -331,17 +646,24 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.9);
       z-index: 200;
       justify-content: center;
       align-items: center;
       padding: 16px;
+      flex-direction: column;
+      gap: 14px;
     }
 
     #image-modal img {
       max-width: 100%;
-      max-height: 90dvh;
+      max-height: 82dvh;
       border-radius: 12px;
+    }
+
+    .modal-hint {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
     }
   </style>
 </head>
@@ -369,14 +691,52 @@
   <header>
     <div class="header-info">
       <h2>CeritaKita</h2>
-      <span id="active-user-label">● Terhubung</span>
+      <div class="status-row">
+        <span class="online-dot" id="online-dot"></span>
+        <span id="status-subtitle">Menghubungkan...</span>
+      </div>
     </div>
-    <button class="btn-logout" id="logout-btn">Keluar</button>
+    <div class="header-actions">
+      <button class="btn-sound" id="sound-toggle-btn" title="Suara Notifikasi" aria-label="Suara Notifikasi">
+        <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" style="display:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <button class="btn-logout" id="logout-btn">Keluar</button>
+    </div>
   </header>
 
   <!-- Daftar Chat -->
   <div id="chat-box">
     <div class="empty-state" id="empty-state">Belum ada obrolan. Mulai sapa keluarga Anda!</div>
+  </div>
+
+  <!-- Pratinjau Balas Pesan (Reply) -->
+  <div id="reply-bar">
+    <div class="reply-bar-content">
+      <div class="reply-bar-title" id="reply-bar-sender">Membalas...</div>
+      <div class="reply-bar-snippet" id="reply-bar-text"></div>
+    </div>
+    <button type="button" class="btn-cancel-bar" id="cancel-reply-btn">Batal</button>
+  </div>
+
+  <!-- Pratinjau Foto Sebelum Dikirim -->
+  <div id="preview-bar">
+    <div class="preview-info">
+      <img id="preview-thumb" src="" alt="Pratinjau">
+      <div>
+        <div style="font-size: 13px; font-weight: 600;">Foto siap dikirim</div>
+        <div id="preview-size">Mengompresi...</div>
+      </div>
+    </div>
+    <button type="button" class="btn-cancel-bar" id="cancel-preview-btn">Batal</button>
   </div>
 
   <!-- Input Pesan & Foto -->
@@ -389,7 +749,7 @@
         <polyline points="21 15 16 10 5 21"></polyline>
       </svg>
     </button>
-    <input type="text" id="message-input" placeholder="Tulis cerita hari ini..." autocomplete="off">
+    <input type="text" id="message-input" placeholder="Tulis cerita atau keterangan foto..." autocomplete="off">
     <button type="submit" id="send-btn" aria-label="Kirim">
       <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
     </button>
@@ -399,35 +759,25 @@
 <!-- Modal Lihat Foto Besar -->
 <div id="image-modal" onclick="this.style.display='none'">
   <img id="modal-img" src="" alt="Preview Foto">
+  <div class="modal-hint">Ketuk di mana saja untuk menutup</div>
 </div>
 
-<!-- Script PWA Manifest Otomatis (Tanpa Perlu File Terpisah) -->
+<!-- Registrasi Service Worker untuk PWABuilder -->
 <script>
-  (function setupPWA() {
-    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#007AFF"/><stop offset="100%" stop-color="#5856D6"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><text x="50%" y="54%" font-family="-apple-system, sans-serif" font-size="210" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">CK</text></svg>`;
-    const iconUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
-    document.getElementById("apple-icon").href = iconUrl;
-
-    const manifest = {
-      name: "CeritaKita - Chat Keluarga",
-      short_name: "CeritaKita",
-      start_url: window.location.href,
-      display: "standalone",
-      background_color: "#e0eafc",
-      theme_color: "#007AFF",
-      icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
-    };
-    const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-    document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
-  })();
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch((err) => {
+        console.warn("Registrasi Service Worker gagal:", err);
+      });
+    });
+  }
 </script>
 
 <!-- Firebase SDK & Logika Aplikasi -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getDatabase, ref, push, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  import { getDatabase, ref, push, set, remove, onValue, onDisconnect, onChildAdded, onChildChanged, onChildRemoved, query, limitToLast, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-  // Konfigurasi Firebase CeritaKita
   const firebaseConfig = {
     apiKey: "AIzaSyA52PPq_o1vvOCteDgMjeTP2Q_cDbwMHNg",
     authDomain: "ceritakita-b8140.firebaseapp.com",
@@ -438,15 +788,16 @@
     appId: "1:872210949223:web:f332ea9cc60e77f264a0c2"
   };
 
-  // ==========================================
-  // ATUR PIN RAHASIA KELUARGA DI SINI
-  // ==========================================
-  const FAMILY_PIN = "230803"; // Ubah sesuai keinginan keluarga Anda
+  const FALLBACK_PIN = "123456";
+  const QUICK_EMOJIS = ["❤️", "👍", "😂", "😮", "🙏"];
 
-  // Inisialisasi Firebase
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   const messagesRef = ref(db, "ceritakita_messages");
+  const pinRef = ref(db, "config/family_pin");
+  const typingRef = ref(db, "ceritakita_typing");
+  const presenceRef = ref(db, "ceritakita_presence");
+  const connectedRef = ref(db, ".info/connected");
 
   // Elemen DOM
   const loginScreen = document.getElementById("login-screen");
@@ -455,53 +806,271 @@
   const joinBtn = document.getElementById("join-btn");
   const loginError = document.getElementById("login-error");
   const logoutBtn = document.getElementById("logout-btn");
-  const activeUserLabel = document.getElementById("active-user-label");
+  const onlineDot = document.getElementById("online-dot");
+  const statusSubtitle = document.getElementById("status-subtitle");
+  const soundToggleBtn = document.getElementById("sound-toggle-btn");
+  const iconSoundOn = document.getElementById("icon-sound-on");
+  const iconSoundOff = document.getElementById("icon-sound-off");
   const chatBox = document.getElementById("chat-box");
   const emptyState = document.getElementById("empty-state");
   const chatForm = document.getElementById("chat-form");
   const messageInput = document.getElementById("message-input");
+  const sendBtn = document.getElementById("send-btn");
   const attachBtn = document.getElementById("attach-btn");
   const imageInput = document.getElementById("image-input");
+  const replyBar = document.getElementById("reply-bar");
+  const replyBarSender = document.getElementById("reply-bar-sender");
+  const replyBarText = document.getElementById("reply-bar-text");
+  const cancelReplyBtn = document.getElementById("cancel-reply-btn");
+  const previewBar = document.getElementById("preview-bar");
+  const previewThumb = document.getElementById("preview-thumb");
+  const previewSize = document.getElementById("preview-size");
+  const cancelPreviewBtn = document.getElementById("cancel-preview-btn");
   const imageModal = document.getElementById("image-modal");
   const modalImg = document.getElementById("modal-img");
 
   let currentUser = localStorage.getItem("ceritakita_user") || "";
   let isAuthenticated = localStorage.getItem("ceritakita_auth") === "true";
+  let isSoundEnabled = localStorage.getItem("ceritakita_sound") !== "false";
+  let pendingImageBase64 = null;
+  let activeReply = null;
+  let initialLoadDone = false;
+  let typingTimeout = null;
+  let audioCtx = null;
+  let lastRenderedDateKey = null;
 
-  // Cek sesi login tersimpan
+  let onlineNamesList = [];
+  let activeTypersList = [];
+
+  function getSafeUserKey(name) {
+    return name.toLowerCase().replace(/[^a-z0-9]/g, "_") || "user";
+  }
+
+  // 1. EFEK SUARA NOTIFIKASI LEMBUT
+  function updateSoundUI() {
+    if (isSoundEnabled) {
+      soundToggleBtn.classList.remove("muted");
+      iconSoundOn.style.display = "block";
+      iconSoundOff.style.display = "none";
+    } else {
+      soundToggleBtn.classList.add("muted");
+      iconSoundOn.style.display = "none";
+      iconSoundOff.style.display = "block";
+    }
+  }
+
+  soundToggleBtn.addEventListener("click", () => {
+    isSoundEnabled = !isSoundEnabled;
+    localStorage.setItem("ceritakita_sound", String(isSoundEnabled));
+    updateSoundUI();
+    if (isSoundEnabled) playSoftNotification();
+  });
+
+  function playSoftNotification() {
+    if (!isSoundEnabled) return;
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc1 = audioCtx.createOscillator();
+      const gain1 = audioCtx.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(1046.5, now);
+      gain1.gain.setValueAtTime(0.001, now);
+      gain1.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+      gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+      osc1.connect(gain1);
+      gain1.connect(audioCtx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.26);
+
+      const osc2 = audioCtx.createOscillator();
+      const gain2 = audioCtx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(1318.5, now + 0.09);
+      gain2.gain.setValueAtTime(0.001, now + 0.09);
+      gain2.gain.exponentialRampToValueAtTime(0.07, now + 0.11);
+      gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      osc2.connect(gain2);
+      gain2.connect(audioCtx.destination);
+      osc2.start(now + 0.09);
+      osc2.stop(now + 0.43);
+    } catch (e) {}
+  }
+
+  // 2. PRESENCE ONLINE & STATUS MENGETIK REAL-TIME
+  function renderHeaderStatus() {
+    if (activeTypersList.length > 0) {
+      onlineDot.style.display = "none";
+      statusSubtitle.textContent = `${activeTypersList.join(", ")} sedang mengetik...`;
+      statusSubtitle.classList.add("typing-active");
+      return;
+    }
+
+    statusSubtitle.classList.remove("typing-active");
+    if (onlineNamesList.length > 0) {
+      onlineDot.style.display = "inline-block";
+      statusSubtitle.textContent = `Online: ${onlineNamesList.join(", ")}`;
+    } else if (isAuthenticated && currentUser) {
+      onlineDot.style.display = "inline-block";
+      statusSubtitle.textContent = `Online: ${currentUser}`;
+    } else {
+      onlineDot.style.display = "none";
+      statusSubtitle.textContent = "Terhubung";
+    }
+  }
+
+  function registerMyPresence() {
+    if (!currentUser || !isAuthenticated) return;
+    const myPresenceRef = ref(db, `ceritakita_presence/${getSafeUserKey(currentUser)}`);
+    const myTypingRef = ref(db, `ceritakita_typing/${getSafeUserKey(currentUser)}`);
+
+    onValue(connectedRef, (snap) => {
+      if (snap.val() === true && currentUser && isAuthenticated) {
+        onDisconnect(myPresenceRef).remove();
+        onDisconnect(myTypingRef).remove();
+
+        set(myPresenceRef, {
+          name: currentUser,
+          onlineAt: Date.now()
+        });
+      }
+    });
+  }
+
+  function removeMyPresence() {
+    if (!currentUser) return;
+    const key = getSafeUserKey(currentUser);
+    remove(ref(db, `ceritakita_presence/${key}`));
+    remove(ref(db, `ceritakita_typing/${key}`));
+  }
+
+  onValue(presenceRef, (snapshot) => {
+    const val = snapshot.val();
+    const names = [];
+    if (val) {
+      Object.values(val).forEach((entry) => {
+        if (entry && entry.name) {
+          if (currentUser && entry.name.toLowerCase() === currentUser.toLowerCase()) {
+            names.unshift(`${entry.name} (Anda)`);
+          } else {
+            names.push(entry.name);
+          }
+        }
+      });
+    }
+    onlineNamesList = names;
+    renderHeaderStatus();
+  });
+
+  function setTypingStatus(isTyping) {
+    if (!currentUser || !isAuthenticated) return;
+    const userTypingRef = ref(db, `ceritakita_typing/${getSafeUserKey(currentUser)}`);
+    if (isTyping) {
+      set(userTypingRef, { name: currentUser, timestamp: Date.now() });
+    } else {
+      remove(userTypingRef);
+    }
+  }
+
+  messageInput.addEventListener("input", () => {
+    if (messageInput.value.trim().length > 0) {
+      setTypingStatus(true);
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => setTypingStatus(false), 2500);
+    } else {
+      clearTimeout(typingTimeout);
+      setTypingStatus(false);
+    }
+  });
+
+  onValue(typingRef, (snapshot) => {
+    const val = snapshot.val();
+    const now = Date.now();
+    const typers = [];
+
+    if (val) {
+      Object.values(val).forEach((entry) => {
+        if (
+          entry &&
+          entry.name &&
+          entry.name.toLowerCase() !== currentUser.toLowerCase() &&
+          now - entry.timestamp < 4000
+        ) {
+          typers.push(entry.name);
+        }
+      });
+    }
+    activeTypersList = typers;
+    renderHeaderStatus();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && isAuthenticated && currentUser) {
+      set(ref(db, `ceritakita_presence/${getSafeUserKey(currentUser)}`), {
+        name: currentUser,
+        onlineAt: Date.now()
+      });
+    }
+  });
+
+  // 3. SESI LOGIN & PIN KELUARGA
   function checkSession() {
     if (isAuthenticated && currentUser) {
       loginScreen.style.display = "none";
-      activeUserLabel.textContent = `● Masuk sebagai ${currentUser}`;
+      registerMyPresence();
+      renderHeaderStatus();
     } else {
       loginScreen.style.display = "flex";
     }
   }
 
-  // Proses Masuk
-  joinBtn.addEventListener("click", () => {
+  joinBtn.addEventListener("click", async () => {
     const name = usernameInput.value.trim();
     const pin = pinInput.value.trim();
 
-    if (name.length > 0 && pin === FAMILY_PIN) {
-      currentUser = name;
-      isAuthenticated = true;
-      localStorage.setItem("ceritakita_user", currentUser);
-      localStorage.setItem("ceritakita_auth", "true");
-      loginError.style.display = "none";
-      checkSession();
-    } else {
+    if (!name || !pin) {
+      loginError.textContent = "Nama panggilan dan PIN wajib diisi!";
       loginError.style.display = "block";
+      return;
+    }
+
+    joinBtn.disabled = true;
+    joinBtn.textContent = "Memeriksa PIN...";
+    loginError.style.display = "none";
+
+    try {
+      const snapshot = await get(pinRef);
+      const validPin = snapshot.exists() ? String(snapshot.val()).trim() : FALLBACK_PIN;
+
+      if (pin === validPin) {
+        currentUser = name;
+        isAuthenticated = true;
+        localStorage.setItem("ceritakita_user", currentUser);
+        localStorage.setItem("ceritakita_auth", "true");
+        checkSession();
+      } else {
+        loginError.textContent = "PIN keluarga salah! Silakan coba lagi.";
+        loginError.style.display = "block";
+      }
+    } catch (error) {
+      loginError.textContent = "Gagal terhubung ke server. Periksa koneksi internet Anda.";
+      loginError.style.display = "block";
+    } finally {
+      joinBtn.disabled = false;
+      joinBtn.textContent = "Masuk ke Ruang Obrolan";
     }
   });
 
-  // Tekan Enter di kolom PIN untuk masuk
   pinInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") joinBtn.click();
   });
 
-  // Proses Keluar
   logoutBtn.addEventListener("click", () => {
+    removeMyPresence();
     localStorage.removeItem("ceritakita_user");
     localStorage.removeItem("ceritakita_auth");
     currentUser = "";
@@ -510,83 +1079,247 @@
     checkSession();
   });
 
-  // Kirim Pesan Teks
-  chatForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const text = messageInput.value.trim();
-    if (!text || !currentUser) return;
+  // 4. LOGIKA BALAS PESAN (REPLY) & FOTO
+  function startReply(sender, snippetText) {
+    activeReply = { sender, text: snippetText };
+    replyBarSender.textContent = `Membalas ${sender}`;
+    replyBarText.textContent = snippetText;
+    replyBar.style.display = "flex";
+    messageInput.focus();
+  }
 
-    push(messagesRef, {
-      sender: currentUser,
-      type: "text",
-      text: text,
-      timestamp: Date.now()
-    });
+  function resetReply() {
+    activeReply = null;
+    replyBar.style.display = "none";
+    replyBarSender.textContent = "";
+    replyBarText.textContent = "";
+  }
 
-    messageInput.value = "";
-  });
+  cancelReplyBtn.addEventListener("click", resetReply);
 
-  // Trigger Pilih Foto
   attachBtn.addEventListener("click", () => {
     imageInput.click();
   });
 
-  // Kompresi & Kirim Foto
+  function resetImagePreview() {
+    pendingImageBase64 = null;
+    imageInput.value = "";
+    previewBar.style.display = "none";
+    previewThumb.src = "";
+  }
+
+  cancelPreviewBtn.addEventListener("click", resetImagePreview);
+
   imageInput.addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file || !currentUser) return;
+
+    previewBar.style.display = "flex";
+    previewSize.textContent = "Mengompresi gambar...";
+    sendBtn.disabled = true;
 
     const reader = new FileReader();
     reader.onload = (event) => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const MAX_WIDTH = 720; // Resize agar hemat kuota Firebase
+        const MAX_DIMENSION = 800;
         let width = img.width;
         let height = img.height;
 
-        if (width > MAX_WIDTH) {
-          height *= MAX_WIDTH / width;
-          width = MAX_WIDTH;
+        if (width > height && width > MAX_DIMENSION) {
+          height *= MAX_DIMENSION / width;
+          width = MAX_DIMENSION;
+        } else if (height > MAX_DIMENSION) {
+          width *= MAX_DIMENSION / height;
+          height = MAX_DIMENSION;
         }
 
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = Math.round(width);
+        canvas.height = Math.round(height);
         const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, width, height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.65);
+        pendingImageBase64 = canvas.toDataURL("image/jpeg", 0.65);
+        const approxKB = Math.round((pendingImageBase64.length * 3) / 4 / 1024);
 
-        push(messagesRef, {
-          sender: currentUser,
-          type: "image",
-          imageData: compressedBase64,
-          timestamp: Date.now()
-        });
+        previewThumb.src = pendingImageBase64;
+        previewSize.textContent = `Ukuran terkompresi: ~${approxKB} KB`;
+        sendBtn.disabled = false;
+        messageInput.focus();
       };
       img.src = event.target.result;
     };
     reader.readAsDataURL(file);
-    imageInput.value = ""; // Reset input
   });
 
-  // Format Waktu (HH:MM)
+  chatForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = messageInput.value.trim();
+    if ((!text && !pendingImageBase64) || !currentUser) return;
+
+    sendBtn.disabled = true;
+    clearTimeout(typingTimeout);
+    setTypingStatus(false);
+
+    const payload = {
+      sender: currentUser,
+      timestamp: Date.now()
+    };
+
+    if (activeReply) {
+      payload.replyTo = {
+        sender: activeReply.sender,
+        text: activeReply.text
+      };
+    }
+
+    if (pendingImageBase64) {
+      payload.type = "image";
+      payload.imageData = pendingImageBase64;
+      if (text) payload.text = text;
+    } else {
+      payload.type = "text";
+      payload.text = text;
+    }
+
+    try {
+      await push(messagesRef, payload);
+      messageInput.value = "";
+      resetImagePreview();
+      resetReply();
+    } catch (err) {
+      alert("Gagal mengirim pesan. Periksa ukuran foto atau koneksi internet.");
+      console.error(err);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+
+  // 5. LOGIKA REAKSI EMOJI CEPAT
+  async function toggleReaction(msgKey, emoji) {
+    if (!currentUser || !isAuthenticated) return;
+    const userKey = getSafeUserKey(currentUser);
+    const reactionRef = ref(db, `ceritakita_messages/${msgKey}/reactions/${emoji}/${userKey}`);
+
+    try {
+      const snap = await get(reactionRef);
+      if (snap.exists()) {
+        await remove(reactionRef);
+      } else {
+        await set(reactionRef, currentUser);
+      }
+    } catch (err) {
+      alert("Gagal menyimpan reaksi. Pastikan Rules Firebase sudah diperbarui.");
+    }
+  }
+
+  function renderReactions(reactionsContainer, msgKey, reactionsData) {
+    reactionsContainer.innerHTML = "";
+    if (!reactionsData) return;
+
+    const myUserKey = getSafeUserKey(currentUser);
+
+    Object.entries(reactionsData).forEach(([emoji, usersMap]) => {
+      if (!usersMap || typeof usersMap !== "object") return;
+      const userEntries = Object.entries(usersMap);
+      if (userEntries.length === 0) return;
+
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "reaction-pill";
+      if (usersMap[myUserKey]) {
+        pill.classList.add("reacted-by-me");
+      }
+
+      const namesList = userEntries.map(([, name]) => name).join(", ");
+      pill.title = namesList;
+      pill.textContent = emoji;
+
+      if (userEntries.length > 1) {
+        const countSpan = document.createElement("span");
+        countSpan.className = "reaction-count";
+        countSpan.textContent = userEntries.length;
+        pill.appendChild(countSpan);
+      }
+
+      pill.onclick = () => toggleReaction(msgKey, emoji);
+      reactionsContainer.appendChild(pill);
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".reaction-picker") && !e.target.closest(".react-trigger")) {
+      document.querySelectorAll(".reaction-picker.open").forEach((el) => el.classList.remove("open"));
+    }
+  });
+
+  // 6. FORMAT PEMISAH TANGGAL & RENDER PESAN
+  function getDateKey(ts) {
+    const d = new Date(ts || Date.now());
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function formatDateLabel(ts) {
+    const msgDate = new Date(ts || Date.now());
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+
+    const msgKey = getDateKey(msgDate.getTime());
+    if (msgKey === getDateKey(today.getTime())) {
+      return "Hari Ini";
+    }
+    if (msgKey === getDateKey(yesterday.getTime())) {
+      return "Kemarin";
+    }
+
+    return msgDate.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
   function formatTime(ts) {
     const date = new Date(ts);
     return date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
   }
 
-  // Tampilkan Pesan ke Layar (Ambil 100 pesan terakhir)
   const recentMessagesQuery = query(messagesRef, limitToLast(100));
+
+  get(recentMessagesQuery).then(() => {
+    setTimeout(() => {
+      initialLoadDone = true;
+    }, 600);
+  });
+
   onChildAdded(recentMessagesQuery, (snapshot) => {
+    const msgKey = snapshot.key;
     const data = snapshot.val();
     if (!data) return;
 
     if (emptyState) emptyState.style.display = "none";
 
+    const currentMsgDateKey = getDateKey(data.timestamp);
+    if (currentMsgDateKey !== lastRenderedDateKey) {
+      const divider = document.createElement("div");
+      divider.className = "date-divider";
+      divider.textContent = formatDateLabel(data.timestamp);
+      chatBox.appendChild(divider);
+      lastRenderedDateKey = currentMsgDateKey;
+    }
+
     const isMe = data.sender.toLowerCase() === currentUser.toLowerCase();
+
+    if (initialLoadDone && !isMe && isAuthenticated) {
+      playSoftNotification();
+    }
+
     const wrapper = document.createElement("div");
     wrapper.className = `message-wrapper ${isMe ? "me" : "other"}`;
+    wrapper.dataset.key = msgKey;
 
     if (!isMe) {
       const senderEl = document.createElement("div");
@@ -598,7 +1331,26 @@
     const bubble = document.createElement("div");
     bubble.className = "bubble";
 
+    if (data.replyTo && data.replyTo.sender) {
+      const quoteEl = document.createElement("div");
+      quoteEl.className = "reply-quote";
+
+      const quoteSender = document.createElement("div");
+      quoteSender.className = "reply-quote-sender";
+      quoteSender.textContent = data.replyTo.sender;
+
+      const quoteText = document.createElement("div");
+      quoteText.className = "reply-quote-text";
+      quoteText.textContent = data.replyTo.text || "Foto";
+
+      quoteEl.appendChild(quoteSender);
+      quoteEl.appendChild(quoteText);
+      bubble.appendChild(quoteEl);
+    }
+
+    let snippetForReply = "";
     if (data.type === "image" && data.imageData) {
+      bubble.classList.add("has-image");
       const imgEl = document.createElement("img");
       imgEl.src = data.imageData;
       imgEl.className = "chat-image";
@@ -608,23 +1360,126 @@
         imageModal.style.display = "flex";
       };
       bubble.appendChild(imgEl);
+
+      if (data.text) {
+        const captionEl = document.createElement("div");
+        captionEl.className = "image-caption";
+        captionEl.textContent = data.text;
+        bubble.appendChild(captionEl);
+        snippetForReply = `📷 ${data.text}`;
+      } else {
+        snippetForReply = "📷 Foto";
+      }
     } else if (data.text) {
       const safeText = document.createTextNode(data.text);
       bubble.appendChild(safeText);
+      snippetForReply = data.text;
     }
 
-    const timeEl = document.createElement("div");
+    wrapper.appendChild(bubble);
+
+    const reactionsRow = document.createElement("div");
+    reactionsRow.className = "reactions-row";
+    renderReactions(reactionsRow, msgKey, data.reactions);
+    wrapper.appendChild(reactionsRow);
+
+    const picker = document.createElement("div");
+    picker.className = "reaction-picker";
+    QUICK_EMOJIS.forEach((emoji) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "emoji-choice";
+      btn.textContent = emoji;
+      btn.onclick = () => {
+        picker.classList.remove("open");
+        toggleReaction(msgKey, emoji);
+      };
+      picker.appendChild(btn);
+    });
+    wrapper.appendChild(picker);
+
+    const metaRow = document.createElement("div");
+    metaRow.className = "meta-row";
+
+    const timeEl = document.createElement("span");
     timeEl.className = "timestamp";
     timeEl.textContent = formatTime(data.timestamp);
+    metaRow.appendChild(timeEl);
 
-    wrapper.appendChild(bubble);
-    wrapper.appendChild(timeEl);
+    const reactBtn = document.createElement("button");
+    reactBtn.type = "button";
+    reactBtn.className = "msg-action-btn react-trigger";
+    reactBtn.title = "Beri Reaksi";
+    reactBtn.textContent = "☺+";
+    reactBtn.onclick = () => {
+      const wasOpen = picker.classList.contains("open");
+      document.querySelectorAll(".reaction-picker.open").forEach((el) => el.classList.remove("open"));
+      if (!wasOpen) picker.classList.add("open");
+    };
+    metaRow.appendChild(reactBtn);
+
+    const replyBtn = document.createElement("button");
+    replyBtn.type = "button";
+    replyBtn.className = "msg-action-btn";
+    replyBtn.textContent = "Balas";
+    replyBtn.onclick = () => startReply(data.sender, snippetForReply);
+    metaRow.appendChild(replyBtn);
+
+    if (isMe) {
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "msg-action-btn delete-btn";
+      deleteBtn.textContent = "Hapus";
+      deleteBtn.onclick = async () => {
+        if (confirm("Hapus pesan ini untuk semua anggota keluarga?")) {
+          try {
+            await remove(ref(db, `ceritakita_messages/${msgKey}`));
+          } catch (err) {
+            alert("Gagal menghapus pesan. Periksa Rules database di Firebase.");
+          }
+        }
+      };
+      metaRow.appendChild(deleteBtn);
+    }
+
+    wrapper.appendChild(metaRow);
     chatBox.appendChild(wrapper);
-
-    // Auto-scroll ke pesan terbaru
     chatBox.scrollTop = chatBox.scrollHeight;
   });
 
+  onChildChanged(recentMessagesQuery, (snapshot) => {
+    const changedKey = snapshot.key;
+    const data = snapshot.val();
+    const el = chatBox.querySelector(`.message-wrapper[data-key="${changedKey}"]`);
+    if (el && data) {
+      const reactionsRow = el.querySelector(".reactions-row");
+      if (reactionsRow) {
+        renderReactions(reactionsRow, changedKey, data.reactions);
+      }
+    }
+  });
+
+  onChildRemoved(recentMessagesQuery, (snapshot) => {
+    const removedKey = snapshot.key;
+    const el = chatBox.querySelector(`.message-wrapper[data-key="${removedKey}"]`);
+    if (el) {
+      const bubble = el.querySelector(".bubble");
+      const metaRow = el.querySelector(".meta-row");
+      const reactionsRow = el.querySelector(".reactions-row");
+      const picker = el.querySelector(".reaction-picker");
+      if (bubble) {
+        bubble.className = "bubble deleted-bubble";
+        bubble.textContent = "Pesan ini telah dihapus";
+      }
+      if (reactionsRow) reactionsRow.remove();
+      if (picker) picker.remove();
+      if (metaRow) {
+        metaRow.querySelectorAll(".msg-action-btn").forEach((btn) => btn.remove());
+      }
+    }
+  });
+
+  updateSoundUI();
   checkSession();
 </script>
 </body>
